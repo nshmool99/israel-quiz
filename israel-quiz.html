@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇮🇱 Israel Quiz auf Deutsch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #003F8A;
+  --blue-light: #0056C7;
+  --blue-dark: #002760;
+  --white: #FFFFFF;
+  --gold: #C9A84C;
+  --gold-light: #E8C96A;
+  --sand: #F5E6C8;
+  --sand-dark: #E8D4A0;
+  --olive: #6B7C4A;
+  --correct: #2D9B50;
+  --wrong: #C0392B;
+  --text-dark: #1A2440;
+  --shadow: 0 8px 32px rgba(0,63,138,0.18);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Heebo', sans-serif;
+  background: linear-gradient(160deg, #F7EDD6 0%, #EDD9A3 30%, #F2E9D4 60%, #E8D4A0 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── Flag Stripes ── */
+.flag-stripe {
+  position: fixed;
+  left: 0; right: 0;
+  height: 14px;
+  background: var(--blue);
+  z-index: 200;
+}
+.flag-stripe.top    { top: 0;    box-shadow: 0 3px 14px rgba(0,63,138,0.45); }
+.flag-stripe.bottom { bottom: 0; box-shadow: 0 -3px 14px rgba(0,63,138,0.45); }
+
+/* ── Floating background stars ── */
+.bg-stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.bg-star {
+  position: absolute;
+  color: rgba(0,63,138,0.07);
+  user-select: none;
+  animation: floatStar linear infinite;
+}
+@keyframes floatStar {
+  0%   { transform: rotate(0deg)   translateY(0);     opacity: 0.05; }
+  50%  { opacity: 0.12; }
+  100% { transform: rotate(360deg) translateY(-18px); opacity: 0.05; }
+}
+
+/* ── Main layout ── */
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 56px 20px 56px;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Header ── */
+.header { text-align: center; margin-bottom: 24px; width: 100%; }
+
+.star-svg {
+  width: 72px; height: 72px;
+  animation: spinSlow 22s linear infinite;
+  filter: drop-shadow(0 4px 14px rgba(0,63,138,0.30));
+  display: block; margin: 0 auto 10px;
+}
+@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.header h1 {
+  font-family: 'Secular One', sans-serif;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  color: var(--blue);
+  text-shadow: 0 2px 10px rgba(0,63,138,0.18);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+.header .subtitle {
+  font-size: 0.95rem; color: var(--blue-light);
+  font-weight: 600; margin-top: 5px;
+  letter-spacing: 0.10em; text-transform: uppercase;
+}
+
+/* ── Stats bar ── */
+.stats-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; margin-bottom: 14px; gap: 12px;
+}
+.stat-badge {
+  background: var(--blue);
+  color: white; padding: 9px 22px; border-radius: 50px;
+  font-weight: 700; font-size: 0.92rem;
+  box-shadow: 0 4px 14px rgba(0,63,138,0.28);
+  letter-spacing: 0.04em;
+}
+.stat-badge.gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--text-dark);
+  box-shadow: 0 4px 14px rgba(201,168,76,0.35);
+}
+
+/* ── Progress bar ── */
+.progress-container { width: 100%; margin-bottom: 14px; }
+.progress-meta {
+  display: flex; justify-content: space-between;
+  font-size: 0.78rem; color: var(--blue);
+  font-weight: 700; margin-bottom: 6px; letter-spacing: 0.05em;
+}
+.progress-track {
+  width: 100%; height: 10px;
+  background: rgba(0,63,138,0.13);
+  border-radius: 10px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue-dark), var(--blue-light));
+  border-radius: 10px;
+  transition: width 0.55s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ── Timer ── */
+.timer-container { width: 100%; margin-bottom: 18px; }
+.timer-track {
+  width: 100%; height: 7px;
+  background: rgba(0,63,138,0.10);
+  border-radius: 7px; overflow: hidden;
+}
+.timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--correct), #5BC87A);
+  border-radius: 7px;
+  transition: width 1s linear, background 0.4s;
+  width: 100%;
+}
+.timer-fill.warn   { background: linear-gradient(90deg, #E67E22, #F1C40F); }
+.timer-fill.danger { background: linear-gradient(90deg, var(--wrong), #E74C3C); }
+.timer-meta {
+  text-align: right; font-size: 0.76rem;
+  color: var(--blue); font-weight: 700;
+  margin-top: 4px; letter-spacing: 0.05em;
+}
+
+/* ── Quiz card ── */
+.quiz-card {
+  width: 100%;
+  background: rgba(255,255,255,0.93);
+  backdrop-filter: blur(14px);
+  border-radius: 26px;
+  padding: 38px;
+  box-shadow: var(--shadow), 0 0 0 1.5px rgba(0,63,138,0.09);
+  position: relative; overflow: hidden;
+  animation: slideIn 0.42s cubic-bezier(0.34,1.56,0.64,1);
+}
+.quiz-card::after {
+  content: '✡';
+  position: absolute; right: -18px; bottom: -18px;
+  font-size: 9rem; color: rgba(0,63,138,0.04);
+  pointer-events: none; line-height: 1;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(44px) scale(0.96); }
+  to   { opacity: 1; transform: translateX(0)   scale(1);    }
+}
+.slide-out { animation: slideOut 0.28s ease-in forwards !important; }
+@keyframes slideOut {
+  from { opacity: 1; transform: translateX(0)    scale(1);    }
+  to   { opacity: 0; transform: translateX(-44px) scale(0.96); }
+}
+
+/* ── Question number chip ── */
+.q-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  color: white; padding: 6px 18px; border-radius: 50px;
+  font-size: 0.80rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.question-text {
+  font-family: 'Secular One', sans-serif;
+  font-size: clamp(1.05rem, 3vw, 1.42rem);
+  color: var(--text-dark); line-height: 1.45;
+  margin-bottom: 28px;
+}
+
+/* ── Answer buttons ── */
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 500px) { .answers-grid { grid-template-columns: 1fr; } }
+
+.answer-btn {
+  display: flex; align-items: center; gap: 12px;
+  padding: 15px 18px;
+  border: 2.5px solid rgba(0,63,138,0.14);
+  border-radius: 16px;
+  background: rgba(245,230,200,0.35);
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  font-family: 'Heebo', sans-serif;
+  font-size: 0.93rem; font-weight: 500;
+  color: var(--text-dark);
+  text-align: left;
+}
+.answer-btn:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: rgba(0,63,138,0.07);
+  transform: translateY(-3px);
+  box-shadow: 0 7px 22px rgba(0,63,138,0.16);
+}
+.answer-btn:active:not(:disabled) { transform: translateY(0); }
+
+.letter-badge {
+  flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--text-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 0.84rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  transition: all 0.22s;
+}
+
+.answer-btn.correct        { background: rgba(45,155,80,0.12); border-color: var(--correct); color: var(--correct); }
+.answer-btn.correct .letter-badge { background: var(--correct); color: white; }
+.answer-btn.wrong          { background: rgba(192,57,43,0.10); border-color: var(--wrong);   color: var(--wrong);   }
+.answer-btn.wrong .letter-badge   { background: var(--wrong);   color: white; }
+.answer-btn.reveal         { background: rgba(45,155,80,0.09); border-color: var(--correct); color: var(--correct); }
+.answer-btn.reveal .letter-badge  { background: var(--correct); color: white; }
+.answer-btn:disabled       { cursor: default; }
+
+/* ── Feedback strip ── */
+.feedback {
+  margin-top: 22px; padding: 15px 20px; border-radius: 15px;
+  font-weight: 700; font-size: 1rem;
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+}
+.feedback.show { display: flex; }
+.feedback.ok   { background: rgba(45,155,80,0.11); border: 2px solid rgba(45,155,80,0.28); color: var(--correct); }
+.feedback.err  { background: rgba(192,57,43,0.09); border: 2px solid rgba(192,57,43,0.25); color: var(--wrong); }
+
+.timeout-bar {
+  margin-top: 22px; padding: 14px 20px; border-radius: 15px;
+  background: rgba(201,168,76,0.14);
+  border: 2px solid rgba(201,168,76,0.38);
+  color: var(--text-dark); font-weight: 600; font-size: 0.93rem;
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+}
+.timeout-bar.show { display: flex; }
+
+.next-btn {
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  color: white; border: none;
+  padding: 10px 24px; border-radius: 50px;
+  font-family: 'Heebo', sans-serif;
+  font-weight: 700; font-size: 0.88rem;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0,63,138,0.30);
+  transition: all 0.2s;
+}
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(0,63,138,0.40); }
+
+/* ── Intro screen ── */
+.intro-screen { text-align: center; padding: 16px 0; }
+.intro-screen h2 {
+  font-family: 'Secular One', sans-serif;
+  font-size: 1.85rem; color: var(--blue); margin-bottom: 14px;
+}
+.intro-screen p { color: var(--text-dark); font-size: 1rem; line-height: 1.65; opacity: 0.85; margin-bottom: 8px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 18px 0 26px; }
+.chip {
+  background: rgba(0,63,138,0.08);
+  border: 1.5px solid rgba(0,63,138,0.16);
+  color: var(--blue); padding: 8px 18px;
+  border-radius: 50px; font-size: 0.87rem; font-weight: 700;
+}
+
+.start-btn {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--text-dark); border: none;
+  padding: 18px 56px; border-radius: 50px;
+  font-family: 'Heebo', sans-serif;
+  font-weight: 800; font-size: 1.18rem;
+  cursor: pointer; letter-spacing: 0.03em;
+  box-shadow: 0 6px 24px rgba(201,168,76,0.44);
+  transition: all 0.25s;
+}
+.start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 34px rgba(201,168,76,0.54); }
+
+.name-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+.name-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 14px 22px;
+  border: 2.5px solid rgba(0,63,138,0.22);
+  border-radius: 50px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  background: rgba(255,255,255,0.85);
+  outline: none;
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.name-input::placeholder { color: rgba(0,63,138,0.35); font-weight: 400; }
+.name-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(0,63,138,0.12);
+}
+
+.shalom {
+  font-family: 'Secular One', sans-serif;
+  font-size: 1.25rem; color: var(--gold);
+  margin-top: 18px; letter-spacing: 0.10em;
+}
+
+/* ── Results screen ── */
+.results-screen { text-align: center; padding: 16px 0; }
+.result-emoji {
+  font-size: 5rem; display: block; margin-bottom: 12px;
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.result-title { font-family: 'Secular One', sans-serif; font-size: 1.9rem; color: var(--blue); margin-bottom: 8px; }
+.score-big {
+  font-family: 'Secular One', sans-serif;
+  font-size: 4.2rem; font-weight: 900; color: var(--blue);
+  text-shadow: 0 4px 14px rgba(0,63,138,0.18); margin: 14px 0;
+}
+.score-big span { font-size: 2rem; opacity: 0.55; }
+.result-msg { font-size: 1.1rem; color: var(--text-dark); margin-bottom: 22px; font-weight: 500; }
+
+.result-bar-track {
+  width: 100%; height: 16px;
+  background: rgba(0,63,138,0.10);
+  border-radius: 10px; overflow: hidden; margin: 14px 0 24px;
+}
+.result-bar-fill {
+  height: 100%; border-radius: 10px;
+  background: linear-gradient(90deg, var(--blue), var(--gold));
+  transition: width 1.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.restart-btn {
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  color: white; border: none;
+  padding: 16px 50px; border-radius: 50px;
+  font-family: 'Heebo', sans-serif;
+  font-weight: 700; font-size: 1.08rem;
+  cursor: pointer; letter-spacing: 0.03em;
+  box-shadow: 0 6px 24px rgba(0,63,138,0.34);
+  transition: all 0.25s;
+}
+.restart-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(0,63,138,0.44); }
+
+/* ── Confetti ── */
+.confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
+.cp {
+  position: absolute;
+  animation: fall linear forwards;
+  border-radius: 2px;
+}
+@keyframes fall {
+  0%   { transform: translateY(-30px) rotate(0deg);   opacity: 1; }
+  100% { transform: translateY(110vh)  rotate(800deg); opacity: 0; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .quiz-card { padding: 24px 18px; }
+  .star-svg { width: 54px; height: 54px; }
+}
+</style>
+</head>
+<body>
+
+<div class="flag-stripe top"></div>
+<div class="flag-stripe bottom"></div>
+
+<div class="bg-stars" id="bgStars"></div>
+<div class="confetti-wrap" id="confetti"></div>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <svg class="star-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="50,8 87,72 13,72"   fill="rgba(0,63,138,0.09)" stroke="#003F8A" stroke-width="5.5" stroke-linejoin="round"/>
+      <polygon points="50,92 13,28 87,28"  fill="rgba(0,63,138,0.09)" stroke="#003F8A" stroke-width="5.5" stroke-linejoin="round"/>
+    </svg>
+    <h1>🇮🇱 Israel Quiz</h1>
+    <p class="subtitle">Teste dein Wissen über Israel</p>
+  </div>
+
+  <!-- Stats (hidden until game starts) -->
+  <div class="stats-bar" id="statsBar" style="display:none">
+    <div class="stat-badge" id="qBadge">Frage 1 / 16</div>
+    <div class="stat-badge gold" id="sBadge">⭐ 0 Punkte</div>
+  </div>
+
+  <!-- Progress (hidden until game starts) -->
+  <div class="progress-container" id="progressWrap" style="display:none">
+    <div class="progress-meta">
+      <span>Fortschritt</span>
+      <span id="progressTxt">0 / 16</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Timer (hidden until game starts) -->
+  <div class="timer-container" id="timerWrap" style="display:none">
+    <div class="timer-track">
+      <div class="timer-fill" id="timerFill"></div>
+    </div>
+    <div class="timer-meta" id="timerLabel">⏱ 20s</div>
+  </div>
+
+  <!-- Main card -->
+  <div class="quiz-card" id="card"></div>
+
+</div>
+
+<script>
+const QS = [
+  { q:"Wie alt ist Israel im Jahr 2026?",              a:["50 Jahre","70 Jahre","78 Jahre","100 Jahre"],                                            c:2, e:"🎂" },
+  { q:"In welchem Jahr wurde der Staat Israel gegründet?", a:["1920","1948","1967","1990"],                                                         c:1, e:"📅" },
+  { q:"Welche Farben hat die israelische Flagge?",     a:["Rot und weiß","Blau und gelb","Blau und weiß","Grün und weiß"],                          c:2, e:"🚩" },
+  { q:"Welches Gericht gilt als das Nationalgericht Israels?", a:["Pizza","Falafel","Sushi","Hamburger"],                                           c:1, e:"🧆" },
+  { q:"Was ist die Hauptstadt von Israel?",            a:["Tel Aviv","Haifa","Jerusalem","Eilat"],                                                  c:2, e:"🏛️" },
+  { q:"Welches Land ist KEIN Nachbarland von Israel?", a:["Ägypten","Jordanien","Italien","Libanon"],                                               c:2, e:"🗺️" },
+  { q:"Welches Symbol ist in der Mitte der israelischen Flagge zu sehen?", a:["Eine Sonne","Der Davidstern (Magen David)","Ein Löwe","Ein Mond"],   c:1, e:"✡️" },
+  { q:"Wie heißt die israelische Nationalhymne?",      a:["Jerusalem von Gold","Hatikvah (Die Hoffnung)","Shalom Aleichem","Hallelujah"],           c:1, e:"🎵" },
+  { q:"Welches ist das tiefste Meer der Welt, an dem Israel liegt?", a:["Das Mittelmeer","Der See Genezareth (Kinneret)","Das Tote Meer","Das Rote Meer"], c:2, e:"🌊" },
+  { q:"An welchem Feiertag pflanzen Kinder in Israel traditionell Bäume?", a:["Hanukkah","Purim","Tu BiSchvat","Pessach"],                         c:2, e:"🌳" },
+  { q:"Welcher Zweig ist auf dem offiziellen Staatswappen Israels abgebildet?", a:["Ein Palmzweig","Ein Olivenzweig","Ein Eichenzweig","Ein Rosenzweig"], c:1, e:"🫒" },
+  { q:"Wie viele Arme hat die Menora (der Leuchter) auf dem Staatswappen?", a:["Fünf","Sieben","Neun","Zwölf"],                                    c:1, e:"🕎" },
+  { q:"In welchem Meer in Israel findet man die buntesten Fische und Korallen?", a:["Mittelmeer","Totes Meer","Rotes Meer (Eilat)","See Genezareth"], c:2, e:"🐠" },
+  { q:"Was ist die offizielle Landessprache in Israel?", a:["Englisch","Spanisch","Hebräisch","Französisch"],                                       c:2, e:"🗣️" },
+  { q:"Was symbolisiert eine weiße Taube mit einem Olivenzweig?", a:["Krieg","Frieden","Sport","Sommer"],                                          c:1, e:"🕊️" },
+  { q:'Was bedeutet das hebräische Wort \u201eShalom\u201c?', a:['Nur \u201eDanke\u201c','Nur \u201eEssen\u201c',"Hallo, Auf Wiedersehen und Frieden",'Nur \u201eWasser\u201c'], c:2, e:"🤝" }
+];
+
+const LETTERS   = ['A','B','C','D'];
+const TIMER_SEC = 20;
+
+let qi = 0, score = 0, timeLeft = TIMER_SEC, answered = false, timerID = null, playerName = '';
+
+/* ── helpers ── */
+function el(id)           { return document.getElementById(id); }
+function setHTML(id, html) { el(id).innerHTML = html; }
+function showEl(id, flex)  { el(id).style.display = flex ? 'flex' : 'block'; }
+function hideEl(id)        { el(id).style.display = 'none'; }
+
+function slideIn() {
+  var card = el('card');
+  card.classList.remove('slide-out');
+  card.style.animation = 'none';
+  card.offsetHeight;                  // force reflow
+  card.style.animation = 'slideIn 0.42s cubic-bezier(0.34,1.56,0.64,1)';
+}
+
+/* ── background stars ── */
+function buildBgStars() {
+  var wrap = el('bgStars');
+  var spots = [[5,10],[22,18],[74,13],[91,7],[8,44],[38,33],[66,50],[89,39],
+               [14,68],[34,80],[62,74],[84,63],[50,88],[19,93],[80,87]];
+  spots.forEach(function(s) {
+    var d = document.createElement('div');
+    d.className   = 'bg-star';
+    d.textContent = '✡';
+    d.style.left  = s[0] + '%';
+    d.style.top   = s[1] + '%';
+    d.style.fontSize = (2 + Math.random() * 4) + 'rem';
+    d.style.animationDuration = (14 + Math.random() * 14) + 's';
+    d.style.animationDelay    = (Math.random() * 8) + 's';
+    wrap.appendChild(d);
+  });
+}
+
+/* ── intro ── */
+function showIntro() {
+  clearInterval(timerID);
+  hideEl('statsBar'); hideEl('progressWrap'); hideEl('timerWrap');
+  setHTML('card',
+    '<div class="intro-screen">' +
+      '<div style="font-size:4.5rem;margin-bottom:10px">🇮🇱</div>' +
+      '<h2>Willkommen beim Israel Quiz!</h2>' +
+      '<p>Teste dein Wissen über den wunderbaren Staat Israel –<br>Geschichte, Kultur, Geografie und vieles mehr!</p>' +
+      '<div class="chips">' +
+        '<div class="chip">📋 16 Fragen</div>' +
+        '<div class="chip">⏱ 20 Sek. pro Frage</div>' +
+        '<div class="chip">⭐ Punkte sammeln</div>' +
+        '<div class="chip">🏆 Highscore knacken</div>' +
+      '</div>' +
+      '<div class="name-wrap">' +
+        '<input class="name-input" id="nameInput" type="text" maxlength="24" placeholder="Dein Name..." />' +
+        '<button class="start-btn" id="startBtn">Quiz starten! ✡️</button>' +
+      '</div>' +
+      '<div class="shalom">שלום &nbsp;•&nbsp; Shalom!</div>' +
+    '</div>');
+  slideIn();
+
+  el('startBtn').addEventListener('click', startGame);
+  el('nameInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') startGame();
+  });
+}
+
+/* ── start ── */
+function startGame() {
+  var inp = el('nameInput');
+  playerName = inp ? inp.value.trim() : '';
+  qi = 0; score = 0;
+  showEl('statsBar', true);
+  showEl('progressWrap', false);
+  showEl('timerWrap', false);
+  renderQ();
+}
+
+/* ── render question ── */
+function renderQ() {
+  answered = false;
+  var q = QS[qi];
+
+  el('qBadge').textContent = 'Frage ' + (qi + 1) + ' / ' + QS.length;
+  el('sBadge').textContent = '⭐ ' + score + ' Punkte';
+
+  var pct = (qi / QS.length) * 100;
+  el('progressFill').style.width = pct + '%';
+  el('progressTxt').textContent  = qi + ' / ' + QS.length;
+
+  var btnHTML = q.a.map(function(ans, i) {
+    return '<button class="answer-btn" data-idx="' + i + '">' +
+             '<div class="letter-badge">' + LETTERS[i] + '</div>' +
+             '<span>' + ans + '</span>' +
+           '</button>';
+  }).join('');
+
+  setHTML('card',
+    '<div class="q-chip">' + q.e + ' Frage ' + (qi + 1) + ' von ' + QS.length + '</div>' +
+    '<div class="question-text">' + q.q + '</div>' +
+    '<div class="answers-grid" id="grid">' + btnHTML + '</div>' +
+    '<div class="feedback" id="fb"></div>' +
+    '<div class="timeout-bar" id="tb">' +
+      '⏰ Zeit abgelaufen! Richtige Antwort: <strong>' + q.a[q.c] + '</strong>' +
+      '<button class="next-btn" id="tbNext">' + (qi < QS.length - 1 ? 'Weiter →' : 'Ergebnis 🏆') + '</button>' +
+    '</div>');
+
+  // attach answer button listeners
+  var btns = el('grid').querySelectorAll('.answer-btn');
+  btns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      pick(parseInt(btn.getAttribute('data-idx')));
+    });
+  });
+  el('tbNext').addEventListener('click', advance);
+
+  slideIn();
+  startTimer();
+}
+
+/* ── timer ── */
+function startTimer() {
+  clearInterval(timerID);
+  timeLeft = TIMER_SEC;
+  updateTimer();
+  timerID = setInterval(function() {
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0) { clearInterval(timerID); if (!answered) onTimeout(); }
+  }, 1000);
+}
+
+function updateTimer() {
+  var fill = el('timerFill'), lbl = el('timerLabel');
+  if (!fill || !lbl) return;
+  fill.style.width = (timeLeft / TIMER_SEC * 100) + '%';
+  lbl.textContent  = '⏱ ' + timeLeft + 's';
+  fill.className   = 'timer-fill' + (timeLeft <= 5 ? ' danger' : timeLeft <= 10 ? ' warn' : '');
+}
+
+function onTimeout() {
+  answered = true;
+  el('grid').querySelectorAll('.answer-btn').forEach(function(b) { b.disabled = true; });
+  var btns = el('grid').querySelectorAll('.answer-btn');
+  btns[QS[qi].c].classList.add('reveal');
+  el('tb').classList.add('show');
+}
+
+/* ── pick answer ── */
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerID);
+
+  var q  = QS[qi];
+  var ok = (i === q.c);
+  if (ok) score++;
+
+  var btns = el('grid').querySelectorAll('.answer-btn');
+  btns.forEach(function(b, idx) {
+    b.disabled = true;
+    if (idx === q.c)       b.classList.add('correct');
+    else if (idx === i && !ok) b.classList.add('wrong');
+  });
+
+  el('sBadge').textContent = '⭐ ' + score + ' Punkte';
+
+  var fb = el('fb');
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+  var nextLabel = qi < QS.length - 1 ? 'Weiter →' : 'Ergebnis 🏆';
+  fb.innerHTML  = '<span>' + (ok ? '✓ Richtig! Ausgezeichnet! 🎉' : '✗ Falsch! Richtig: <strong>' + q.a[q.c] + '</strong>') + '</span>' +
+                  '<button class="next-btn" id="fbNext">' + nextLabel + '</button>';
+  el('fbNext').addEventListener('click', advance);
+}
+
+/* ── advance ── */
+function advance() {
+  clearInterval(timerID);
+  var card = el('card');
+  card.classList.add('slide-out');
+  setTimeout(function() {
+    qi++;
+    if (qi >= QS.length) showResults();
+    else renderQ();
+  }, 270);
+}
+
+/* ── results ── */
+function showResults() {
+  hideEl('timerWrap'); hideEl('statsBar');
+  el('progressFill').style.width = '100%';
+  el('progressTxt').textContent  = QS.length + ' / ' + QS.length;
+
+  var pct = Math.round(score / QS.length * 100);
+  var emoji, msg;
+  if      (score <= 5)  { emoji = '😢'; msg = 'Üb noch ein bisschen! Du schaffst das!'; }
+  else if (score <= 10) { emoji = '🙂'; msg = 'Gut gemacht! Du lernst Israel kennen!'; }
+  else if (score <= 14) { emoji = '😊'; msg = 'Super! Du kennst Israel sehr gut!'; }
+  else                  { emoji = '🌟'; msg = 'Mazel Tov! Du bist ein Israel-Experte!'; launchConfetti(); }
+
+  var title = playerName ? playerName + ', das Quiz ist abgeschlossen!' : 'Das Quiz ist abgeschlossen!';
+
+  setHTML('card',
+    '<div class="results-screen">' +
+      '<span class="result-emoji">' + emoji + '</span>' +
+      '<div class="result-title">' + title + '</div>' +
+      '<div class="score-big">' + score + '<span> / ' + QS.length + '</span></div>' +
+      '<div class="result-msg">' + emoji + ' ' + msg + '</div>' +
+      '<div class="result-bar-track"><div class="result-bar-fill" id="rbf" style="width:0%"></div></div>' +
+      '<p style="color:var(--blue);font-weight:700;margin-bottom:26px">' + pct + '% richtig beantwortet</p>' +
+      '<button class="restart-btn" id="restartBtn">🔄 Nochmal spielen</button>' +
+      '<div class="shalom" style="margin-top:20px">שלום &nbsp;•&nbsp; Shalom!</div>' +
+    '</div>');
+
+  slideIn();
+  el('restartBtn').addEventListener('click', function() {
+    el('confetti').innerHTML = '';
+    showIntro();
+  });
+  setTimeout(function() { var b = el('rbf'); if (b) b.style.width = pct + '%'; }, 350);
+}
+
+/* ── confetti ── */
+function launchConfetti() {
+  var wrap   = el('confetti');
+  var colors = ['#003F8A','#C9A84C','#E8C96A','#2D9B50','#ffffff','#0056C7'];
+  var texts  = ['✡','⭐','🌟','🎉'];
+  for (var i = 0; i < 90; i++) {
+    (function(delay) {
+      setTimeout(function() {
+        var p = document.createElement('div');
+        p.className = 'cp';
+        if (Math.random() > 0.55) {
+          p.textContent = texts[Math.floor(Math.random() * texts.length)];
+          p.style.cssText = 'left:' + (Math.random()*100) + 'vw;font-size:' + (12+Math.random()*16) + 'px;animation-duration:' + (2.5+Math.random()*3) + 's;animation-delay:' + (Math.random()*2) + 's;background:transparent;width:auto;height:auto;border-radius:0';
+        } else {
+          var sz = 6 + Math.random() * 8;
+          p.style.cssText = 'left:' + (Math.random()*100) + 'vw;width:' + sz + 'px;height:' + sz + 'px;background:' + colors[Math.floor(Math.random()*colors.length)] + ';border-radius:' + (Math.random()>0.5?'50%':'3px') + ';animation-duration:' + (2.5+Math.random()*3) + 's;animation-delay:' + (Math.random()*2) + 's';
+        }
+        wrap.appendChild(p);
+        setTimeout(function() { p.remove(); }, 7000);
+      }, delay);
+    })(i * 28);
+  }
+}
+
+/* ── boot ── */
+buildBgStars();
+showIntro();
+</script>
+</body>
+</html>
